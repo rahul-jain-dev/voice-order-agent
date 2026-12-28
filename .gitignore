@@ -1,0 +1,17 @@
+node_modules/
+.next/
+out/
+coverage/
+tmp/
+*.tsbuildinfo
+*.log
+.env*
+!.env.example
+.aws/
+.netrc
+.npmrc
+*.key
+*.pem
+*.p12
+*.pfx
+
