@@ -11,13 +11,13 @@ Next.js (App Router), React, TypeScript, Tailwind CSS, Zod, and the Google GenAI
 Use Node.js 22.18 or newer, npm, a Gemini Developer API key with Gemini Live 1 access, and a current browser with a microphone.
 
 1. Run `npm ci` from the project root to install the locked dependencies.
-2. If you need to configure a key, copy `.env.example` to `.env.local` and set `GEMINI_API_KEY` there. The key is used only by the server.
+2. If you need to configure a key, copy `.env.example` to `.env.local` and set `GEMINI_API_KEY` there. The key is used only by the server. In Vercel, set the server-side `ALLOWED_ORIGINS` variable to a comma-separated list of exact origins (no paths or trailing slash), such as `https://voice-order-agent-nu.vercel.app`.
 3. Run `npm run dev` and open the localhost URL shown in the terminal. Select **Start conversation** and allow microphone access. Speak after the app shows **Listening**.
 4. To run the production build locally, use `npm run build` and then `npm start`.
 
 ## Architecture
 
-- `src/app/api/live-token/route.ts` mints a single-use Gemini token for same-origin localhost requests and disables caching. The browser has one minute to open a session. The token expires ten minutes after issuance.
+- `src/app/api/live-token/route.ts` mints a single-use Gemini token only for exact origins listed in the server-side `ALLOWED_ORIGINS` variable. Same-origin localhost requests are also allowed in development. Responses disable caching. The browser has one minute to open a session; the token expires ten minutes after issuance.
 - `src/voice/` connects to `gemini-live-1` using the Google GenAI SDK and the Gemini Developer API's `v1beta` BidiGenerateContent WebSocket. An AudioWorklet streams mono PCM in 40 ms chunks tagged with the browser's input sample rate. Web Audio queues Gemini's 24 kHz PCM output and clears queued audio on interruption.
 - `src/catalogue/` contains 36 variants across staples, edible oils, detergents, soaps, shampoos and packaged foods. Search accepts Hindi and Hinglish aliases, English names, brands, SKUs and pack sizes. The result reports ambiguity even when the display limit hides some matches.
 - `src/orders/session.ts` validates tool arguments with Zod, checks SKU and stock, calculates money in integer paise, applies multi-product additions atomically, and replays duplicate Gemini call IDs without changing the order again.

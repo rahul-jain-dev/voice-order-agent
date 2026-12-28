@@ -1,10 +1,10 @@
 import { ApiError, GoogleGenAI } from "@google/genai";
 import { liveApiVersion, liveConfig, liveModel } from "../../../voice/config";
+import { isAllowedLiveTokenOrigin } from "./origin";
 
 export const runtime = "nodejs";
 
 const minute = 60_000;
-const loopbackHost = /^(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/;
 
 function reply(status: number, data: Record<string, unknown>, retryAfter?: number) {
   const headers = new Headers({ "Cache-Control": "no-store" });
@@ -13,10 +13,8 @@ function reply(status: number, data: Record<string, unknown>, retryAfter?: numbe
 }
 
 export async function POST(request: Request) {
-  const origin = request.headers.get("origin");
-  const host = request.headers.get("host");
-  if (!host || !loopbackHost.test(host) || (origin !== `http://${host}` && origin !== `https://${host}`)) {
-    return reply(403, { error: "Open the agent at localhost to start a voice session." });
+  if (!isAllowedLiveTokenOrigin(request)) {
+    return reply(403, { error: "This origin is not allowed to start a voice session." });
   }
 
   const apiKey = process.env.GEMINI_API_KEY?.trim();
