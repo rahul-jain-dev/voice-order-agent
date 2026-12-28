@@ -13,6 +13,12 @@ export function isAllowedLiveTokenOrigin(request: Request) {
       .map((value) => value.trim())
       .filter(Boolean),
   ];
+  console.info("Origin validation", {
+  receivedOrigin: origin,
+  allowedOrigins,
+  matches: origin !== null && allowedOrigins.includes(origin),
+  environment: process.env.NODE_ENV,
+});
 
   if (origin && allowedOrigins.includes(origin)) {
     return true;
